@@ -1,0 +1,14 @@
+# Core data + plotting
+pandas
+numpy
+yfinance
+matplotlib
+
+# Report (PDF)
+reportlab>=4.0.0
+Pillow
+
+# Agent (LLM + schema)
+openai
+pydantic>=2
+python-dotenv
