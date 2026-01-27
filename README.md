@@ -35,11 +35,14 @@ Example (conda):
 - conda create -n msft-agent python=3.10 -y
 - conda activate msft-agent
 
-## 2) Install dependencies
+2) Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
+
+3) Enter API for your local env file
+- API.env
 
 4) Run the demo
 
