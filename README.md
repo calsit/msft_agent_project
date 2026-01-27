@@ -39,14 +39,19 @@ Example (conda):
 
 ```bash
 pip install -r requirements.txt
+```
 
 4) Run the demo
 
 Recommended (full pipeline: data -> signals -> agent -> backtest -> report):
+```bash
 python run_demo.py --mode agent --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
+```
 
 Backtest only (no LLM decision step):
+```bash
 python run_demo.py --mode agent --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
+```
 
 ---
 
