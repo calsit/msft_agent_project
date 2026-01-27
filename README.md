@@ -35,9 +35,9 @@ Example (conda):
 - conda create -n msft-agent python=3.10 -y
 - conda activate msft-agent
 
-2) Install dependencies
+## 2) Install dependencies
 
-install from requirements.txt
+```bash
 pip install -r requirements.txt
 
 4) Run the demo
