@@ -38,11 +38,8 @@ Example (conda):
 
 2) Install dependencies
 
-Option A: install from requirements.txt
+install from requirements.txt
 - pip install -r requirements.txt
-
-Option B: in a Jupyter notebook cell
-- %pip install -r requirements.txt
 
 4) Run the demo
 
@@ -51,9 +48,6 @@ Recommended (full pipeline: data -> signals -> agent -> backtest -> report):
 
 Backtest only (no LLM decision step):
 - python run_demo.py --mode backtest --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
-
-LLM sanity check:
-- python run_demo.py --mode llm --prompt "Explain what an AI agent is in one sentence."
 
 ---
 
