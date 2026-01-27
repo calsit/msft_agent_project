@@ -1,6 +1,17 @@
 # msft_agent_project
+<a id="top"></a>
 
 LLM-assisted technical trading agent + backtest + PDF report generator (example: MSFT).
+
+<p>
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#outputs-and-reproducibility">Outputs</a> ·
+  <a href="#repository-structure">Structure</a> ·
+  <a href="#notes-and-limitations">Notes</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
 This project provides:
 - Market data download (yfinance)
@@ -13,14 +24,18 @@ This project provides:
 
 ## Table of contents
 
-- Quickstart
-- Configuration
-- Usage
-- Outputs and reproducibility
-- Repository structure
-- Notes and limitations
-- Troubleshooting
+<details>
+<summary><strong>Click to toggle Table of Contents</strong></summary>
 
+- [Quickstart](#quickstart)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [Outputs and reproducibility](#outputs-and-reproducibility)
+- [Repository structure](#repository-structure)
+- [Notes and limitations](#notes-and-limitations)
+- [Troubleshooting](#troubleshooting)
+
+</details>
 ---
 
 ## Quickstart
@@ -56,6 +71,8 @@ Backtest only (no LLM decision step):
 python run_demo.py --mode agent --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
 ```
 
+[Back to top](#top)
+
 ---
 
 ## Configuration
@@ -72,6 +89,8 @@ Optional:
 - OPENAI_TIMEOUT_S (default: 60)
 - LOG_LEVEL (default: INFO)
 
+[Back to top](#top)
+
 ---
 
 ## Usage
@@ -85,6 +104,8 @@ Common flags:
 - --prefix: output filename prefix (default: msft)
 
 If you need a single entrypoint for grading/demo, use run_demo.py.
+
+[Back to top](#top)
 
 ---
 
@@ -107,6 +128,8 @@ Reproducibility notes:
 - Indicator computation uses Close/Adj Close depending on implementation
 - Decisions computed on day t, applied on day t+1 (1-day lag) if enabled
 - Transaction cost model is simplified (fixed cost rate per turnover)
+
+[Back to top](#top)
 
 ---
 
@@ -137,6 +160,8 @@ A minimal map of the codebase:
 - outputs/
   - Generated artifacts (should not be committed)
 
+[Back to top](#top)
+
 ---
 
 ## Notes and limitations
@@ -145,6 +170,8 @@ A minimal map of the codebase:
 - Slippage and market impact are not modeled.
 - Backtests are not investment advice and may not generalize out-of-sample.
 - LLM decisions are stochastic and can vary across runs unless you enforce determinism.
+
+[Back to top](#top)
 
 ---
 
@@ -164,5 +191,7 @@ A minimal map of the codebase:
 4) yfinance download issues
 - Check network access
 - Retry later (Yahoo rate limits can happen)
+
+[Back to top](#top)
 
 ---
