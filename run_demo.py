@@ -10,20 +10,17 @@ Project entrypoint for:
 
 Usage examples
 --------------
-# 1) Run the full LLM agent pipeline (recommended)
+# 1) Full LLM agent pipeline (recommended)
 python run_demo.py --mode agent --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
 
-# 2) Run pure backtest only (no LLM decision)
+# 2) Backtest only (no LLM decision)
 python run_demo.py --mode backtest --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
 
 Notes
 -----
-- This script attempts to load env vars from BOTH ".env" and "API.env".
-- Ensure these environment variables exist in one of them:
+- Loads env vars from BOTH ".env" and "API.env" if python-dotenv is installed.
+- Required for --mode agent / llm:
   OPENAI_API_KEY=...
-  OPENAI_MODEL=gpt-4.1-mini
-  OPENAI_MODEL_STRONG=gpt-4.1
-  OPENAI_TEMPERATURE=0.2
 """
 
 from __future__ import annotations
@@ -38,17 +35,12 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-# -----------------------
-# Helpers
-# -----------------------
+
 def _try_load_dotenv() -> None:
-    """Load environment variables from .env / API.env if python-dotenv is installed."""
     try:
         from dotenv import load_dotenv  # type: ignore
     except Exception:
         return
-
-    # prefer user local env already set; do not override by default
     load_dotenv(".env", override=False)
     load_dotenv("API.env", override=False)
 
@@ -59,7 +51,6 @@ def _setup_logging(verbosity: int) -> None:
         level = logging.INFO
     elif verbosity >= 2:
         level = logging.DEBUG
-
     logging.basicConfig(
         level=level,
         format="%(asctime)s | %(levelname)s | %(message)s",
@@ -112,11 +103,8 @@ def _write_manifest(outdir: Path, prefix: str, manifest: RunManifest) -> Path:
     return p
 
 
-# -----------------------
-# CLI
-# -----------------------
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="MSFT trading agent project runner")
+    parser = argparse.ArgumentParser(description="Trading agent project runner")
 
     parser.add_argument(
         "--mode",
@@ -128,72 +116,48 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--years", type=int, default=10, help="Years of daily data")
     parser.add_argument(
         "--rebalance",
+        choices=["daily", "weekly", "monthly"],
         default="weekly",
-        help='Rebalance mode: "weekly" | "monthly" | "none" (depending on your config)',
+        help="Rebalance frequency: daily | weekly | monthly",
     )
     parser.add_argument("--outdir", default="outputs", help="Output directory")
     parser.add_argument("--prefix", default="msft", help="Output filename prefix")
+
     parser.add_argument(
         "--prompt",
         default="Explain what an AI agent is in two sentences.",
         help="Used only in --mode llm",
     )
-
     parser.add_argument(
-        "-v",
-        "--verbose",
-        action="count",
-        default=0,
-        help="Increase verbosity (-v or -vv)",
+        "-v", "--verbose", action="count", default=0, help="Increase verbosity (-v or -vv)"
     )
-
     return parser.parse_args()
 
 
-# -----------------------
-# Main runners
-# -----------------------
 def run_mode_agent(args: argparse.Namespace) -> Dict[str, Any]:
-    """
-    Full agent pipeline: fetch data -> indicators -> backtest -> LLM decision -> save outputs.
-    Delegates the core logic to agent_trader.run_agent.
-    """
-    from agent_trader import run_agent  # your existing module
-
-    res = run_agent(
+    from agent_trader import run_agent
+    return run_agent(
         args.ticker,
         years=args.years,
         rebalance_mode=args.rebalance,
         outdir=args.outdir,
         prefix=args.prefix,
     )
-    return res
 
 
 def run_mode_backtest(args: argparse.Namespace) -> Dict[str, Any]:
-    """
-    Pure strategy pipeline: fetch -> indicators -> end-to-end backtest.
-    No LLM decision. Useful for debugging strategy + data issues.
-    """
     from tools_market_data import fetch_ohlcv, add_indicators
     from tools_backtest import StrategyConfig, end_to_end_backtest
 
     df = fetch_ohlcv(args.ticker, args.years)
     df = add_indicators(df)
     cfg = StrategyConfig(rebalance_mode=args.rebalance)
-    res = end_to_end_backtest(df, cfg, outdir=args.outdir, prefix=args.prefix)
-    return res
+    return end_to_end_backtest(df, cfg, outdir=args.outdir, prefix=args.prefix)
 
 
 def run_mode_llm(args: argparse.Namespace) -> Dict[str, Any]:
-    """
-    Quick LLM check: verifies key works and model is callable.
-    """
-    # Ensure key exists
     _require_env("OPENAI_API_KEY")
-
     from llm_client import LLMClient
-
     llm = LLMClient()
     text = llm.text(args.prompt)
     return {"prompt": args.prompt, "text": text}
@@ -206,14 +170,11 @@ def main() -> int:
 
     started = time.time()
 
-    # record env snapshot (but never print key)
     env_has_key = bool(os.getenv("OPENAI_API_KEY", "").strip())
     model = os.getenv("OPENAI_MODEL")
     strong_model = os.getenv("OPENAI_MODEL_STRONG")
     temp_raw = os.getenv("OPENAI_TEMPERATURE")
     temperature = float(temp_raw) if temp_raw else None
-
-    logging.info("mode=%s ticker=%s years=%s rebalance=%s", args.mode, args.ticker, args.years, args.rebalance)
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -249,7 +210,6 @@ def main() -> int:
         )
         manifest_path = _write_manifest(outdir, args.prefix, manifest)
 
-        # Console summary
         print("\n=== RUN OK ===")
         print(f"mode: {args.mode}")
         print(f"outputs: {outdir.resolve()}")
@@ -259,15 +219,11 @@ def main() -> int:
             print("\n--- Agent decision ---")
             print(_safe_json_dump(res["decision"]))
 
-        # also print compact metrics if present
         if isinstance(res, dict) and "metrics" in res:
             print("\n--- Strategy metrics ---")
             print(_safe_json_dump(res["metrics"]))
 
-                # -----------------------
-        # Auto-generate report (MD + PDF) by default
-        # -----------------------
-
+        # Auto-generate report (MD + PDF)
         if args.mode in ("agent", "backtest"):
             try:
                 from report_writer import generate_report
@@ -275,7 +231,7 @@ def main() -> int:
                     outdir=Path(args.outdir),
                     prefix=args.prefix,
                     ticker=args.ticker,
-                    pdf=True,                       
+                    pdf=True,
                     debug=(args.verbose >= 2),
                 )
                 print("\n--- Report generated ---")
@@ -287,14 +243,12 @@ def main() -> int:
             except Exception as e:
                 print("[WARN] Report generation failed:", repr(e))
 
-        
         return 0
 
     except Exception as e:
         ended = time.time()
         logging.exception("Run failed: %s", e)
 
-        # try write a failure manifest to help debugging
         try:
             manifest = RunManifest(
                 mode=args.mode,
@@ -320,6 +274,7 @@ def main() -> int:
         print("\n=== RUN FAILED ===")
         print(str(e))
         return 1
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import pandas as pd
+from rebalance import make_rebalance_flags
 
 
 @dataclass
@@ -208,11 +209,12 @@ def generate_signal_and_weight(df: pd.DataFrame, cfg: StrategyConfig) -> pd.Data
     out["position_raw"] = out["signal"] * out["weight"]
 
     # rebalance constraint: only allow changing position on rebalance days
-    reb = _rebalance_mask(out[cfg.date_col], cfg.rebalance_mode)
-    out["rebalance_ok"] = reb.astype(bool)
+    reb_flags = make_rebalance_flags(pd.to_datetime(out[cfg.date_col]).values, cfg.rebalance_mode)
+    out["rebalance_ok"] = reb_flags.values.astype(bool)
 
     # hold last position_raw between rebalance days
     out["position_raw"] = out["position_raw"].where(out["rebalance_ok"]).ffill().fillna(0.0)
+
 
     # apply from next day to avoid lookahead
     out["position"] = out["position_raw"].shift(1).fillna(0.0)
