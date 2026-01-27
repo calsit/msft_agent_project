@@ -22,22 +22,6 @@ This project provides:
 
 ---
 
-## Table of contents
-
-<details>
-<summary><strong>Click to toggle Table of Contents</strong></summary>
-
-- [Quickstart](#quickstart)
-- [Configuration](#configuration)
-- [Usage](#usage)
-- [Outputs and reproducibility](#outputs-and-reproducibility)
-- [Repository structure](#repository-structure)
-- [Notes and limitations](#notes-and-limitations)
-- [Troubleshooting](#troubleshooting)
-
-</details>
----
-
 ## Quickstart
 
 Prerequisites:
