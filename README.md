@@ -20,7 +20,6 @@ This project provides:
 - Repository structure
 - Notes and limitations
 - Troubleshooting
-- Security (do not commit secrets)
 
 ---
 
@@ -39,15 +38,15 @@ Example (conda):
 2) Install dependencies
 
 install from requirements.txt
-- pip install -r requirements.txt
+pip install -r requirements.txt
 
 4) Run the demo
 
 Recommended (full pipeline: data -> signals -> agent -> backtest -> report):
-- python run_demo.py --mode agent --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
+python run_demo.py --mode agent --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
 
 Backtest only (no LLM decision step):
-- python run_demo.py --mode backtest --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
+python run_demo.py --mode agent --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft
 
 ---
 
