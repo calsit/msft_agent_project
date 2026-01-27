@@ -83,7 +83,7 @@ Common flags:
 - --mode: agent | backtest | llm
 - --ticker: e.g., MSFT
 - --years: historical window length
-- --rebalance: weekly (default)
+- --rebalance: daily | weekly | monthly | none (default: weekly)
 - --outdir: output directory (default: outputs)
 - --prefix: output filename prefix (default: msft)
 
