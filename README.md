@@ -4,7 +4,7 @@
 LLM-assisted trading agent.
 
 This repo implements a lightweight end-to-end pipeline:
-data download → technical signals → (optional) LLM decision → backtest → report
+data download → technical signals → LLM decision → backtest → report
 
 
 <details>
@@ -16,8 +16,8 @@ data download → technical signals → (optional) LLM decision → backtest →
   - [Option B: CLI run_demo.py (env file / environment variables)](#option-b-cli-rundemopy-env-file--environment-variables)
 - [Web App (Streamlit)](#web-app-streamlit)
 - [Configuration](#configuration)
-  - [Two ways to provide API key (recommended)](#two-ways-to-provide-api-key-recommended)
-  - [Precedence (which key is used)](#precedence-which-key-is-used)
+  - [Two ways to provide API key](#two-ways-to-provide-api-key-recommended)
+  - [Precedence](#precedence-which-key-is-used)
 - [Usage](#usage)
   - [Modes](#modes)
   - [Rebalance options](#rebalance-options)
@@ -35,7 +35,7 @@ data download → technical signals → (optional) LLM decision → backtest →
 
 - Market data download via `yfinance`
 - Technical indicators (MA / RSI / MACD, etc.)
-- Optional LLM decision: the agent asks an LLM to return a strict JSON decision
+- LLM decision: the agent asks an LLM to return a strict JSON decision
 - Backtest engine: rebalancing + transaction cost model
 - Report generation: exports both `*.md` and `*.pdf`
 - Optional Streamlit web app: enter API key + ticker + parameters in a UI 
@@ -48,7 +48,7 @@ data download → technical signals → (optional) LLM decision → backtest →
 
 Prerequisites:
 - Python 3.9+
-- An OpenAI API key (keep it local, never commit)
+- An OpenAI API key
 
 ### Option A: Streamlit Web App (UI input, no API.env required)
 
@@ -70,7 +70,7 @@ pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-4) Open the Local URL shown in the terminal (usually `http://localhost:8501`), then:
+4) Open the Local URL shown in the terminal, then:
 - paste your OpenAI API key in the UI
 - choose a ticker (e.g., MSFT)
 - choose mode / years / rebalance / cost rate
@@ -132,7 +132,7 @@ Optional:
 - `OPENAI_TIMEOUT_S` (default: `60`)
 - `LOG_LEVEL` (default: `INFO`)
 
-### Two ways to provide API key (recommended)
+### Two ways to provide API key
 
 1) Web UI input (Streamlit)
 - Paste API key into the app.
@@ -142,7 +142,7 @@ Optional:
 2) Env file / environment variables (CLI)
 - Put `OPENAI_API_KEY=...` into `API.env`
 
-### Precedence (which key is used)
+### Precedence
 
 - If you run the Streamlit app and provide a key in the UI, that key is used for that session.
 - If the UI key is empty, the code falls back to environment variables / `API.env` / `.env`.
@@ -159,8 +159,6 @@ Optional:
   - uses LLM decision step (JSON decision) + backtest + report
 - `--mode backtest`
   - no LLM; runs signals + backtest + report (deterministic given same data)
-- `--mode llm`
-  - quick LLM sanity check (only validates LLM connectivity / JSON output)
 
 ### Rebalance options
 
@@ -183,12 +181,6 @@ python run_demo.py --mode backtest --ticker MSFT --years 10 --rebalance monthly 
 Daily rebalance:
 ```bash
 python run_demo.py --mode backtest --ticker MSFT --years 10 --rebalance daily --outdir outputs --prefix msft_daily
-```
-
-Jupyter Notebook note:
-- If you run commands in a notebook cell, prefix with `!`:
-```bash
-!python run_demo.py --mode backtest --ticker MSFT --years 10 --rebalance weekly --outdir outputs --prefix msft_weekly
 ```
 
 [Back to top](#top)
@@ -223,7 +215,7 @@ Reproducibility notes:
 A minimal map of the codebase:
 
 - `run_demo.py`
-  - project entrypoint (recommended for grading/demo)
+  - project entrypoint
 - `app.py`
   - Streamlit UI (enter API key + ticker + parameters)
 - `agent.py`
@@ -245,7 +237,7 @@ A minimal map of the codebase:
 - `starter.ipynb`
   - optional notebook for interactive runs
 - `outputs/`
-  - generated artifacts (should not be committed)
+  - generated artifacts
 
 [Back to top](#top)
 
