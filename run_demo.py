@@ -130,7 +130,7 @@ def parse_args() -> argparse.Namespace:
         "--cost-rate",
         type=float,
         default=0.001,
-        help="Transaction cost rate per unit turnover (e.g., 0.001 = 0.1%).",
+        help="Transaction cost rate per unit turnover (e.g., 0.001 = 0.1%%).",
     )
     parser.add_argument("--outdir", default="outputs", help="Output directory")
     parser.add_argument("--prefix", default="msft", help="Output filename prefix")
