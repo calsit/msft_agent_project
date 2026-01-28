@@ -257,6 +257,7 @@ Decision JSON (must match):
 # 3) Main Agent
 # -----------------------------
 def run_agent(
+  
     ticker: str = "MSFT",
     *,
     years: int = 10,
